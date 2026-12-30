@@ -1,11 +1,32 @@
+# =============================================================================
+# TITLE ANALYSIS — REUSABLE RESEARCH PIPELINE
+# =============================================================================
+# Modify research settings before collection, then run:
+#   python pipeline.py --mode auto --llm-api --dry-run
+#   python pipeline.py --mode auto --llm-api
+# Use --no-llm-api to disable paid annotation. OpenAlex retrieval and OpenAI
+# annotation use separate API keys. Never commit secrets or reuse incompatible data.
+
+# STUDY DESIGN AND FILE LOCATIONS
+# Paths are relative to this configuration file unless an absolute path is supplied.
 study:
+  # Descriptive study identifier recorded in the run manifest.
+  # Changing the name does not change the sampling query.
   name: title_analysis
+  # Destination for the researcher’s own title corpus. A matching manifest is generated automatically.
+  # Use a new path for a different sampling design; auto mode reuses only a verified matching corpus.
   data_path: data/titles.csv.gz
+  # Directory for statistics, features, sensitivity analyses, annotations and run metadata.
+  # Choose a separate directory for independent studies or different LLM/analysis settings.
   output_dir: outputs
+  # Destination for generated diagnostic figures and publication PNGs.
   figures_dir: outputs/figures
+  # Internal cohort label. This implementation requires exactly one all-English article cohort.
+  # Keep all_en unchanged; alternative cohorts require code changes.
   groups:
   - all_en
-  # Example study window; adjust years, cutoff, placebo and excluded years together.
+  # Distinct publication years to sample independently from OpenAlex.
+  # The default is an example research window; adjust cutoff, placebo years and exclusions together.
   years:
   - 2018
   - 2019
@@ -16,49 +37,96 @@ study:
   - 2024
   - 2025
   - 2026
+  # Prespecified descriptive comparison cutoff: this year belongs to the later period.
+  # Must appear in years; this is NOT observed AI exposure or a causal intervention.
   intervention_year: 2023
+  # Alternative reference cutoffs for exploratory robustness tests.
+  # Each year must be in the study window; enough years must remain on both sides for a model fit.
   placebo_years:
   - 2020
   - 2021
+  # Years omitted in an additional analysis (e.g. incomplete indexing in the final year).
+  # Use a list drawn from years, or [] to omit no years. Do not exclude every study year.
   sensitivity_exclude_years:
   - 2026
+  # Column name used to store the primary OpenAlex field label. Keep the default for compatibility.
   field_column: field_name
+  # Empty list means no discipline restriction. The general-corpus design requires this to stay empty.
+  # Discipline comparisons are computed after collection rather than by filtering OpenAlex queries.
   field_filter: []
+  # Generated work-to-classification lookup table (compressed CSV).
   field_lookup_path: data/field_lookup.csv.gz
+  # Include domain, field and subfield breakdowns in the descriptive/statistical outputs.
   enable_field_breakdown: true
+
+# OPENALEX DATA RETRIEVAL
+# Supply your own API key through the environment. No previous dataset is needed.
 openalex:
+  # Optional contact email sent with API requests. Leave blank if not used.
   mailto: ''
+  # Optional literal API key fallback. Keep blank in distributed files; use the environment instead.
   api_key: ''
+  # Name of the environment variable that contains the OpenAlex API key.
   api_key_env: OPENALEX_API_KEY
+  # Official HTTPS OpenAlex Works endpoint. The pipeline validates this endpoint; do not change it.
   base_url: https://api.openalex.org/works
+  # Maximum records requested per API page (integer from 1 to 100).
+  # The actual page size can be reduced to fit the sample and API paging limit.
   per_page: 100
+  # Minimum delay between downloaded pages, in seconds; also used in retry timing.
   sleep_sec: 0.2
+  # Maximum request attempts per page, including the first attempt (positive integer).
   max_retries: 4
+  # Seeded random sampling independently within each publication year; required by the design.
   sampling_method: seeded_random
+  # Nonnegative 32-bit integer seed (0–2147483647).
+  # A fixed seed makes the query consistent, but a changing live index can still change the sample.
   sampling_seed: 42
+  # Requested sample size per cohort and year. Supported range: 1–10000.
+  # Actual retained counts may be smaller after validation, missing titles or ID deduplication.
   target_per_year:
     all_en: 10000
+  # Only the English-language and article-type filters are supported in this design.
+  # No keyword, citation, field or presumed AI-authorship filter is applied.
   queries:
     all_en:
+      # OpenAlex language label; en means English. Keep en for this implementation.
       language: en
+      # OpenAlex work type; keep article for this implementation.
       type: article
+  # No field restrictions: keep [] for a broad, multi-disciplinary corpus.
   field_ids: []
+  # Retain the primary topic hierarchy for domain/field/subfield classification; required mode.
   field_mode: primary
+  # Deduplicate by OpenAlex work ID, not by title wording; distinct works may share a title.
   deduplicate_by: id
+  # Exclude records without a usable title. Required by feature extraction.
   require_nonempty_title: true
+
+# TITLE SEGMENTATION AND FEATURE EXTRACTION
+# Rules describe surface linguistic structure, not indicators of AI authorship.
 features:
+  # Literal ASCII colon (U+003A) used as the structural separator; keep unchanged.
   colon_character: ':'
+  # Split at the first colon; later colons remain in the post-colon segment. Required mode.
   colon_split: first
+  # Use the text preceding the first colon as the primary opening segment.
   primary_segment: pre_colon
+  # Number of initial tokens used to measure 1-, 2-, 3- and 4-token opening sequences.
+  # Keep 1–4 for the complete pipeline: inference and publication plots expect these lengths.
   opening_ngram_sizes:
   - 1
   - 2
   - 3
   - 4
+  # Token lengths for matched pre-/post-colon comparisons within the same titles.
+  # Keep 1–3 for the complete pipeline; they must be a subset of opening_ngram_sizes.
   paired_ngram_sizes:
   - 1
   - 2
   - 3
+  # Words excluded from the automated initial -ing suffix heuristic.
+  # These exclusions are mechanical conventions, not a full grammatical analysis.
   gerund_stopwords:
   - using
   - during
@@ -66,6 +134,8 @@ features:
   - beyond
   - among
   - regarding
+  # Case-normalized exact-token markers examined as descriptive language features.
+  # Each entry must normalize to one unique ASCII lexical token; these are not AI-detection terms.
   lexical_markers:
   - navigating
   - bridging
@@ -83,72 +153,159 @@ features:
   - holistic
   - demystifying
   - synergy
+  # Case-insensitive start-anchored expressions for rhetorical openings ending at a literal colon.
+  # Single quotes preserve regex backslashes in YAML. Named codes are also used in the validation prompt.
+  # Keep has_colon and the Beyond/From-to/Exploring codes for the supplied context and publication outputs.
   regex_templates:
+    # Any occurrence of the literal colon; not a named rhetorical template.
     has_colon: ':'
+    # Titles beginning with the standalone word Beyond before a colon.
     beyond_colon: '^beyond\b[^:]*:'
+    # Titles beginning with From and containing standalone to before the first colon.
     from_to_colon: '^from\b[^:]*\bto\b[^:]*:'
+    # Titles beginning with either Toward or Towards.
     towards_colon: '^towards?\b[^:]*:'
+    # Titles beginning with Navigating.
     navigating_colon: '^navigating\b[^:]*:'
+    # Titles beginning with Bridging.
     bridging_colon: '^bridging\b[^:]*:'
+    # Titles beginning with Unveiling.
     unveiling_colon: '^unveiling\b[^:]*:'
+    # Titles beginning with Unlocking.
     unlocking_colon: '^unlocking\b[^:]*:'
+    # Titles beginning with Rethinking.
     rethinking_colon: '^rethinking\b[^:]*:'
+    # Titles beginning with A comprehensive.
     a_comprehensive_colon: '^a comprehensive\b[^:]*:'
+    # Titles beginning with Exploring.
     exploring_colon: '^exploring\b[^:]*:'
+    # Titles beginning with Empowering.
     empowering_colon: '^empowering\b[^:]*:'
+    # Titles beginning with Transforming.
     transforming_colon: '^transforming\b[^:]*:'
+    # Titles beginning with Understanding.
     understanding_colon: '^understanding\b[^:]*:'
+    # Titles beginning with Reimagining.
     reimagining_colon: '^reimagining\b[^:]*:'
+    # Titles beginning with Demystifying.
     demystifying_colon: '^demystifying\b[^:]*:'
+    # Titles beginning with A new paradigm.
     a_new_paradigm_colon: '^a new paradigm\b[^:]*:'
+
+# DESCRIPTIVE STATISTICS AND DIVERSITY
+# Measures are computed overall and, when enabled, within primary classifications.
 analysis:
+  # Calculate rates relative to all titles and to colon-bearing titles separately.
+  # Both denominators are required by the current analysis.
   rate_denominators:
   - all_titles
   - colon_titles
+  # Required metrics: Shannon entropy (bits), Herfindahl–Hirschman concentration,
+  # unique opening share and the share of the ten most frequent openings.
   diversity_metrics:
   - shannon_entropy_bits
   - hhi
   - unique_ngram_share
   - top_10_share
+  # Repeated equal-size subsampling for more comparable diversity estimates across annual cells.
   rarefaction:
+    # Enable rarefaction alongside raw diversity estimates. Keep enabled for the full publication plots.
     enabled: true
+    # Nonnegative random seed controlling repeated subsampling.
     seed: 42
+    # Number of subsamples per eligible cell (positive integer). Higher values increase computation.
+    # The replicate SD measures resampling variability, not a population confidence interval.
     replicates: 200
+    # Use the smallest eligible annual cell within each comparison scope; required rule.
     sample_size_rule: minimum_eligible_cell
+  # Calculate matched pre-/post-colon lexical diversity using identical eligible titles.
+  # Keep enabled for the full matched-analysis output.
   paired_pre_post_comparison: true
+  # Minimum eligible observations per disciplinary year cell for modeling/rarefaction (positive integer).
   min_field_year_n: 100
+  # Minimum corpus-wide frequency for listing an opening in frequency tables (positive integer).
+  # This reporting threshold does not truncate diversity calculations.
   min_ngram_total_count: 20
+  # Use the configured fixed year for the primary temporal comparison; required value.
+  # Automatic breakpoints remain separate exploratory results.
   primary_cutoff: fixed
+  # Reserved setting for reporting missing classifications; the current pipeline retains unclassified records
+  # in the overall analysis and reports coverage regardless of this flag.
   report_missing_field: true
+
+# EXPLORATORY SEGMENTED REGRESSION AND BREAKPOINT SCANS
+# These annual descriptive models do not establish causality or individual LLM use.
 breakpoints:
+  # Minimum number of observed annual points before the candidate cutoff (at least 2).
   min_pre: 2
+  # Minimum number of observed annual points at/after the candidate cutoff (at least 2).
   min_post: 2
+  # Minimum total annual points for a fit (at least 5).
   min_total_years: 5
+  # Candidate selection: sse (minimize residual sum of squares), bic (minimize BIC), or r2 (maximize R²).
   selection_criterion: sse
+  # Minimum total number of titles in a disciplinary scope for modeling (positive integer).
   min_field_total_n: 500
+
+# BLINDED LINGUISTIC FEATURE VALIDATION
+# The pipeline generates a fresh sample and confidential audit key from the current corpus.
 validation:
+  # Generate the stratified sample, deterministic checks and contextual agreement when labels are available.
   enabled: true
+  # Maximum titles sampled without replacement from each nonempty stratum (positive integer).
+  # Actual total depends on the number and size of strata in the new corpus.
   per_stratum: 12
+  # Nonnegative random seed controlling blinded sample selection and ordering.
   seed: 42
+  # Required true: expose only validation IDs and titles to the annotator, never audit weights or predictions.
   blind: true
-  # Explicit opt-in: set enabled true or use --llm-api. Never store the API key here.
+  # Optional paid OpenAI Responses API annotation; environment variable OPENAI_API_KEY is required.
+  # Use --llm-api to opt in for a run, or --no-llm-api to disable it regardless of this configuration.
   openai:
+    # False preserves offline/manual validation by default; true enables paid annotation if no valid response exists.
+    # Completed matching responses are reused; no LLM-authorship inference is performed.
     enabled: false
+    # OpenAI API model ID supporting structured JSON outputs. Confirm access for your own account.
+    # Use a separate output directory when comparing models; actual returned model IDs are recorded.
     model: gpt-6.2-sol
+    # Number of blinded titles submitted per API request (positive integer).
     batch_size: 12
+    # Maximum size of the blinded sample allowed for automated annotation (positive integer).
     max_rows: 1000
+    # Maximum number of new API requests permitted per invocation (positive integer).
+    # This bounds request volume, not an exact monetary budget; completed checkpoints are reused.
     max_requests: 100
+    # Per-request output token limit, including reasoning tokens when applicable (positive integer).
     max_output_tokens: 4096
+    # Timeout in seconds for each API request (positive integer).
     timeout_seconds: 180
+    # Requested reasoning effort. Use a value supported by the selected model, or null to omit it.
     reasoning_effort: low
+
+# DATA VISUALIZATION
+# Publication figures are rendered from the current analysis tables.
 plotting:
+  # Resolution of saved PNG figures in dots per inch (minimum 50).
   dpi: 300
+  # Maximum number of lexical markers shown in selected diagnostic plots (positive integer).
   top_markers_limit: 15
+  # Include the standalone colon-prevalence trend graphic in the diagnostic figure set.
   save_colon_trend: true
+  # Maximum number of opening sequences shown in selected diagnostic plots (positive integer).
   top_openings_limit: 15
+
+# CONDITIONAL BOOTSTRAP AND SENSITIVITY ESTIMATION
+# Intervals describe conditional resampling variation, not index-coverage or temporal-process uncertainty.
 inference:
+  # Number of bootstrap replicates per endpoint (at least 200). Larger values increase runtime.
   replicates: 2000
+  # Nonnegative random seed for bootstrap draws; separate from sampling and rarefaction seeds.
   seed: 42
+
+# OPTIONAL EXTERNAL LLM DEVELOPMENT CONTEXT
+# Annual title context is always calculated from the current corpus; documentary sources are separate.
 context:
-  # Optional external documentary context; never contains earlier title-analysis results.
+  # Optional directory of dated LLM chronology, usage snapshots and literature sources.
+  # Replace/review sources for each new study or set an empty string to omit them.
+  # These are not researcher-level adoption measurements and are not refreshed automatically.
   source_dir: resources/llm_context
