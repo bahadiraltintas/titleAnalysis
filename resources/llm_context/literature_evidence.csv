@@ -1,0 +1,11 @@
+author_or_title,year,identifier,design,relevance_and_limit,source_url
+Milojević,2017,10.3389/frma.2017.00002,pre-LLM title structure research,Disciplinary variation in title form; background secular trends,https://doi.org/10.3389/frma.2017.00002
+Doshi and Hauser,2024,10.1126/sciadv.adn5290,creative-writing experiment,Collective diversity under AI idea assistance; not academic title evidence,https://doi.org/10.1126/sciadv.adn5290
+Kobak et al.,2025,10.1126/sciadv.adt3813,biomedical abstract corpus,15M+ PubMed abstracts; estimated lower bound 13.5% LLM-processed in 2024,https://pubmed.ncbi.nlm.nih.gov/40601754/
+Liang et al.,2025,10.1038/s41562-025-02273-8,scientific papers/preprints,"1,121,912 records 2020–Sep 2024; domain-specific estimates up to 22% CS and 9% mathematics/Nature portfolio",https://www.nature.com/articles/s41562-025-02273-8
+Chatterji et al.,2025,10.3386/w34255,NBER working paper,Consumer ChatGPT usage; not scholarly writing adoption; provider-affiliated authors,https://www.nber.org/papers/w34255
+Ibrahim and Mahmoud,2026,10.1057/s41599-026-06956-z,medical title comparison,300 published titles and 300 generated titles; not longitudinal real-corpus analysis,https://www.nature.com/articles/s41599-026-06956-z
+Shrivastava,2026,SSRN 6659258,"preprint, abstract inspected","2,039,999 OpenAlex titles 2010–2026; one From X to Y construction; reported 0.74–0.86% pre-2023 and 1.46% early 2026; different operationalization",https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6659258
+Sebo et al.,2026,10.5195/jmla.2026.2266,medical title comparison,50 year-2000 articles with paired generated titles; colon rate 30% original vs 100% generated; not longitudinal exposure evidence,https://jmla.pitt.edu/ojs/jmla/article/view/2266
+Du,2025,10.18653/v1/2025.eval4nlp-1.10,LLM reviewing experiment,Title presentation influences LLM review scores; possible mechanism not demonstrated in corpus,https://aclanthology.org/2025.eval4nlp-1.10/
+Evaluation and publication delay in Ibero-American scientific journals,2022,10.1002/leap.1497,publication lag study,"21,890 records, 326 journals 2018–2020; median just under 7.5 months; not a universal lag",https://doi.org/10.1002/leap.1497

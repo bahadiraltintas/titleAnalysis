@@ -1,0 +1,2 @@
+# Optional official SDK for the OpenAI Responses API.
+openai>=2.0,<3

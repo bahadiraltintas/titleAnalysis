@@ -1,0 +1,46 @@
+{
+  "format": "UTF-8 CSV",
+  "filename": "llm_validation_annotations.csv",
+  "columns": [
+    "validation_id",
+    "title",
+    "manual_has_ascii_colon",
+    "manual_first_colon_is_subtitle_separator",
+    "manual_pre_colon_text",
+    "manual_post_colon_text",
+    "manual_template_labels",
+    "manual_opening_ing_verb",
+    "manual_notes"
+  ],
+  "categorical_values": {
+    "manual_has_ascii_colon": [
+      "0",
+      "1",
+      "U"
+    ],
+    "manual_first_colon_is_subtitle_separator": [
+      "0",
+      "1",
+      "U",
+      "NA"
+    ],
+    "manual_opening_ing_verb": [
+      "0",
+      "1",
+      "U"
+    ]
+  },
+  "template_separator": "|",
+  "template_special_values": [
+    "NONE",
+    "U"
+  ],
+  "literal_segment_special_values": [
+    "NA",
+    "U"
+  ],
+  "allow_empty": [
+    "manual_notes"
+  ],
+  "identity": "Exact validation_id and title in original input order."
+}

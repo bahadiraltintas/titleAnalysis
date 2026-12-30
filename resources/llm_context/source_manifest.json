@@ -1,0 +1,10 @@
+{
+  "compiled_on": "2026-12-29",
+  "scope": "Optional external documentary background; not corpus data or model assessment results; not refreshed automatically.",
+  "files_sha256": {
+    "README.md": "6f40adff446936c65c7504f123349ee32c67198f1fa24f80924fcee4b6ca3062",
+    "chatgpt_usage_snapshots.csv": "e3f08e14d578669f7dc2ba16a22f6f06f165d0cc62e08bd705e47185682fe615",
+    "literature_evidence.csv": "37c4f48aff45bd3eeb83616dd3c7623c7922d5e85856b837e00da51313c8afd2",
+    "llm_chronology.csv": "03975bfca162e6e10b79de8a9737d1b2386989e6aaa1b0b570f9340528f81eac"
+  }
+}

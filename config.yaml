@@ -1,0 +1,154 @@
+study:
+  name: title_analysis
+  data_path: data/titles.csv.gz
+  output_dir: outputs
+  figures_dir: outputs/figures
+  groups:
+  - all_en
+  # Example study window; adjust years, cutoff, placebo and excluded years together.
+  years:
+  - 2018
+  - 2019
+  - 2020
+  - 2021
+  - 2022
+  - 2023
+  - 2024
+  - 2025
+  - 2026
+  intervention_year: 2023
+  placebo_years:
+  - 2020
+  - 2021
+  sensitivity_exclude_years:
+  - 2026
+  field_column: field_name
+  field_filter: []
+  field_lookup_path: data/field_lookup.csv.gz
+  enable_field_breakdown: true
+openalex:
+  mailto: ''
+  api_key: ''
+  api_key_env: OPENALEX_API_KEY
+  base_url: https://api.openalex.org/works
+  per_page: 100
+  sleep_sec: 0.2
+  max_retries: 4
+  sampling_method: seeded_random
+  sampling_seed: 42
+  target_per_year:
+    all_en: 10000
+  queries:
+    all_en:
+      language: en
+      type: article
+  field_ids: []
+  field_mode: primary
+  deduplicate_by: id
+  require_nonempty_title: true
+features:
+  colon_character: ':'
+  colon_split: first
+  primary_segment: pre_colon
+  opening_ngram_sizes:
+  - 1
+  - 2
+  - 3
+  - 4
+  paired_ngram_sizes:
+  - 1
+  - 2
+  - 3
+  gerund_stopwords:
+  - using
+  - during
+  - within
+  - beyond
+  - among
+  - regarding
+  lexical_markers:
+  - navigating
+  - bridging
+  - paradigm
+  - empowering
+  - unveiling
+  - unlocking
+  - comprehensive
+  - frontier
+  - transformative
+  - landscape
+  - delve
+  - tapestry
+  - underscore
+  - holistic
+  - demystifying
+  - synergy
+  regex_templates:
+    has_colon: ':'
+    beyond_colon: '^beyond\b[^:]*:'
+    from_to_colon: '^from\b[^:]*\bto\b[^:]*:'
+    towards_colon: '^towards?\b[^:]*:'
+    navigating_colon: '^navigating\b[^:]*:'
+    bridging_colon: '^bridging\b[^:]*:'
+    unveiling_colon: '^unveiling\b[^:]*:'
+    unlocking_colon: '^unlocking\b[^:]*:'
+    rethinking_colon: '^rethinking\b[^:]*:'
+    a_comprehensive_colon: '^a comprehensive\b[^:]*:'
+    exploring_colon: '^exploring\b[^:]*:'
+    empowering_colon: '^empowering\b[^:]*:'
+    transforming_colon: '^transforming\b[^:]*:'
+    understanding_colon: '^understanding\b[^:]*:'
+    reimagining_colon: '^reimagining\b[^:]*:'
+    demystifying_colon: '^demystifying\b[^:]*:'
+    a_new_paradigm_colon: '^a new paradigm\b[^:]*:'
+analysis:
+  rate_denominators:
+  - all_titles
+  - colon_titles
+  diversity_metrics:
+  - shannon_entropy_bits
+  - hhi
+  - unique_ngram_share
+  - top_10_share
+  rarefaction:
+    enabled: true
+    seed: 42
+    replicates: 200
+    sample_size_rule: minimum_eligible_cell
+  paired_pre_post_comparison: true
+  min_field_year_n: 100
+  min_ngram_total_count: 20
+  primary_cutoff: fixed
+  report_missing_field: true
+breakpoints:
+  min_pre: 2
+  min_post: 2
+  min_total_years: 5
+  selection_criterion: sse
+  min_field_total_n: 500
+validation:
+  enabled: true
+  per_stratum: 12
+  seed: 42
+  blind: true
+  # Explicit opt-in: set enabled true or use --llm-api. Never store the API key here.
+  openai:
+    enabled: false
+    model: gpt-6.2-sol
+    batch_size: 12
+    max_rows: 1000
+    max_requests: 100
+    max_output_tokens: 4096
+    timeout_seconds: 180
+    reasoning_effort: low
+plotting:
+  dpi: 300
+  top_markers_limit: 15
+  save_colon_trend: true
+  top_openings_limit: 15
+inference:
+  replicates: 2000
+  seed: 42
+context:
+  # Optional external documentary context; never contains earlier title-analysis results.
+  source_dir: resources/llm_context

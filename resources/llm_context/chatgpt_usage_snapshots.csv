@@ -1,0 +1,5 @@
+observation_date,reported_lower_bound_million,source_type,scope,source_url
+2023-11-06,100,company announcement reported by TechCrunch,"weekly active ChatGPT users, not researchers",https://techcrunch.com/2023/11/06/openais-chatgpt-now-has-100-million-weekly-active-users/
+2024-12-04,300,company announcement reported by The Verge,"weekly active ChatGPT users, not researchers",https://www.theverge.com/2024/12/4/24313097/chatgpt-300-million-weekly-users
+2025-07-31,700,company research working paper; end-of-July approximate marker,"weekly active users, reported >700 million, not researchers",https://www.nber.org/papers/w34255
+2026-02-27,900,company announcement,"weekly active users, reported >900 million, not researchers",https://openai.com/index/scaling-ai-for-everyone/
